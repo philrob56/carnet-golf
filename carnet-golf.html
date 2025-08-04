@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carnet de Scores Golf Amélioré</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c5530 0%, #4a7c59 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            padding: 10px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Style pour les boutons d'import/export */
+        .btn-secondary {
+            background: linear-gradient(135deg, #57606f 0%, #2f3542 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .scorecard-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .scorecard-table th {
+            background: linear-gradient(135deg, #2c5530 0%, #4a7c59 100%);
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scorecard-table td {
+            padding: 12px 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            position: relative;
+        }
+
+        .scorecard-table tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .scorecard-table tbody tr:hover {
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        .player-name {
+            font-weight: 600;
+            color: #2c5530;
+            background: linear-gradient(135deg, #e8f5e8 0%, #d4edda 100%);
+            text-align: left;
+            padding-left: 15px;
+        }
+
+        .score-input {
+            width: 60px;
+            padding: 8px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .score-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #fff;
+        }
+
+        .total-cell {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fdcb6e 100%);
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #2d3436;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: rgba(255, 107, 107, 0.1);
+            color: #ee5a24;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .empty-state p {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .golf-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .table-container { padding: 15px 10px; }
+            /* ... autres styles responsives ... */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏌️‍♂️ Carnet de Scores Golf</h1>
+            <p>Saisissez, suivez et sauvegardez les scores de vos parties</p>
+        </div>
+
+        <div class="controls">
+            <div class="input-group">
+                <label for="playerName">Nom du joueur :</label>
+                <input type="text" id="playerName" placeholder="Entrez le nom">
+            </div>
+            <button class="btn btn-primary" onclick="addPlayer()">➕ Ajouter Joueur</button>
+            
+            <div class="input-group">
+                <label for="golfName">Nom du golf :</label>
+                <input type="text" id="golfName" placeholder="Entrez le nom du golf">
+            </div>
+            <button class="btn btn-primary" onclick="addGolf()">🏌️ Ajouter Golf</button>
+            
+            <!-- NOUVEAU: Boutons d'import/export -->
+            <button class="btn btn-secondary" onclick="exportData()">📤 Exporter</button>
+            <input type="file" id="importFile" onchange="importData(event)" style="display: none;" accept=".json">
+            <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">📥 Importer</button>
+            
+            <button class="btn btn-danger" onclick="clearAll()">🗑️ Effacer Tout</button>
+        </div>
+
+        <div class="table-container">
+            <div id="emptyState" class="empty-state">
+                <div class="golf-icon">⛳</div>
+                <h3>Aucune donnée à afficher</h3>
+                <p>Commencez par ajouter des joueurs et des golfs pour créer votre carnet de scores.</p>
+            </div>
+            
+            <table id="scorecardTable" class="scorecard-table" style="display: none;">
+                <thead>
+                    <tr id="headerRow">
+                        <!-- Le contenu de l'en-tête sera généré par JS -->
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Le contenu du tableau sera généré par JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // MODIFIÉ: Initialisation des variables à partir du localStorage
+        let players = [];
+        let golfs = [];
+
+        // =======================================================
+        // NOUVEAU: GESTION DES DONNÉES (LOCALSTORAGE)
+        // =======================================================
+        function saveData() {
+            localStorage.setItem('golfScorecardPlayers', JSON.stringify(players));
+            localStorage.setItem('golfScorecardGolfs', JSON.stringify(golfs));
+        }
+
+        function loadData() {
+            const savedPlayers = localStorage.getItem('golfScorecardPlayers');
+            const savedGolfs = localStorage.getItem('golfScorecardGolfs');
+
+            if (savedPlayers && savedGolfs) {
+                players = JSON.parse(savedPlayers);
+                golfs = JSON.parse(savedGolfs);
+            }
+            // Pas de données par défaut, l'application démarre vide si rien n'est sauvegardé.
+        }
+
+        // =======================================================
+        // FONCTIONS DE MISE À JOUR DE L'AFFICHAGE
+        // =======================================================
+        function updateDisplay() {
+            const table = document.getElementById('scorecardTable');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (players.length === 0 && golfs.length === 0) {
+                table.style.display = 'none';
+                emptyState.style.display = 'block';
+            } else {
+                table.style.display = 'table';
+                emptyState.style.display = 'none';
+                updateTable();
+            }
+        }
+
+        function updateTable() {
+            // L'ordre est important: calculer, trier, puis afficher
+            calculateTotals(); 
+            updateHeader();
+            updateBody();
+        }
+
+        function updateHeader() {
+            const headerRow = document.getElementById('headerRow');
+            // MODIFIÉ: Ajout de la colonne Classement '#'
+            headerRow.innerHTML = '<th>#</th><th>Joueur</th><th>Action</th>';
+            
+            golfs.forEach(golf => {
+                headerRow.innerHTML += `<th>${golf}</th>`;
+            });
+            
+            headerRow.innerHTML += '<th class="total-cell">Total</th>';
+        }
+
+        function updateBody() {
+            const tableBody = document.getElementById('tableBody');
+            tableBody.innerHTML = '';
+
+            players.forEach((player, playerIndex) => {
+                const row = document.createElement('tr');
+                
+                // MODIFIÉ: Logique de suppression et ajout du classement
+                // L'index réel dans le tableau 'players' est utilisé pour l'ID et les fonctions
+                const originalIndex = players.findIndex(p => p.name === player.name);
+
+                row.innerHTML = `
+                    <td style="font-weight: bold; color: #2c5530;">${playerIndex + 1}</td>
+                    <td class="player-name">${player.name}</td>
+                    <td>
+                        <button class="delete-btn" onclick="removePlayer('${player.name}')" title="Supprimer ${player.name}">
+                            🗑️
+                        </button>
+                    </td>
+                `;
+
+                golfs.forEach((golf, golfIndex) => {
+                    const score = player.scores[golfIndex] || '';
+                    const cell = document.createElement('td');
+                    cell.innerHTML = `
+                        <input type="number" 
+                               class="score-input" 
+                               value="${score}" 
+                               onchange="updateScore('${player.name}', ${golfIndex}, this.value)"
+                               placeholder="-"
+                               min="0"
+                               max="99">
+                    `;
+                    row.appendChild(cell);
+                });
+
+                const totalCell = document.createElement('td');
+                totalCell.className = 'total-cell';
+                totalCell.id = `player-total-${originalIndex}`;
+                totalCell.textContent = player.total; // Le total est déjà calculé
+                row.appendChild(totalCell);
+
+                tableBody.appendChild(row);
+            });
+        }
+
+        // =======================================================
+        // FONCTIONS DE MANIPULATION DES DONNÉES (JOUEURS, GOLFS, SCORES)
+        // =======================================================
+        function addPlayer() {
+            const playerNameInput = document.getElementById('playerName');
+            let playerName = playerNameInput.value.trim();
+            
+            if (playerName === '') {
+                alert('Veuillez entrer un nom de joueur.');
+                return;
+            }
+
+            playerName = playerName.toUpperCase(); // Standardisation
+
+            if (players.some(player => player.name === playerName)) {
+                alert('Ce joueur existe déjà.');
+                return;
+            }
+
+            players.push({
+                name: playerName,
+                scores: new Array(golfs.length).fill(''),
+                total: 0
+            });
+
+            playerNameInput.value = '';
+            updateDisplay();
+            saveData(); // Sauvegarder
+        }
+
+        function addGolf() {
+            const golfNameInput = document.getElementById('golfName');
+            let golfName = golfNameInput.value.trim();
+            
+            if (golfName === '') {
+                alert('Veuillez entrer un nom de golf.');
+                return;
+            }
+            
+            golfName = golfName.toUpperCase(); // Standardisation
+
+            if (golfs.includes(golfName)) {
+                alert('Ce golf existe déjà.');
+                return;
+            }
+
+            golfs.push(golfName);
+            
+            players.forEach(player => {
+                player.scores.push('');
+            });
+
+            golfNameInput.value = '';
+            updateDisplay();
+            saveData(); // Sauvegarder
+        }
+
+        // MODIFIÉ: Suppression par nom pour plus de fiabilité avec le tri
+        function removePlayer(playerName) {
+            if (confirm(`Êtes-vous sûr de vouloir supprimer ${playerName} ?`)) {
+                const playerIndex = players.findIndex(p => p.name === playerName);
+                if (playerIndex > -1) {
+                    players.splice(playerIndex, 1);
+                    updateDisplay();
+                    saveData(); // Sauvegarder
+                }
+            }
+        }
+
+        // MODIFIÉ: Mise à jour par nom
+        function updateScore(playerName, golfIndex, value) {
+            const playerIndex = players.findIndex(p => p.name === playerName);
+            if (playerIndex > -1) {
+                const numericValue = value === '' ? '' : parseInt(value, 10);
+                // Gérer le cas où l'input est vidé et `parseInt` retourne `NaN`
+                players[playerIndex].scores[golfIndex] = isNaN(numericValue) ? '' : numericValue;
+                updateTable(); // Recalculer, trier et réafficher
+                saveData(); // Sauvegarder
+            }
+        }
+
+        function calculateTotals() {
+            players.forEach(player => {
+                player.total = player.scores.reduce((sum, score) => {
+                    const value = parseInt(score, 10);
+                    return sum + (isNaN(value) ? 0 : value);
+                }, 0);
+            });
+
+            // Trier les joueurs par total croissant (le plus petit score est le meilleur)
+            players.sort((a, b) => a.total - b.total);
+        }
+
+        function clearAll() {
+            if (confirm('ATTENTION : Êtes-vous sûr de vouloir effacer TOUTES les données (joueurs, golfs et scores) ? Cette action est irréversible.')) {
+                players = [];
+                golfs = [];
+                updateDisplay();
+                saveData(); // Sauvegarder l'état vide
+            }
+        }
+
+        // =======================================================
+        // NOUVEAU: FONCTIONS D'IMPORT / EXPORT
+        // =======================================================
+        function exportData() {
+            if(players.length === 0 && golfs.length === 0) {
+                alert("Il n'y a aucune donnée à exporter.");
+                return;
+            }
+            const dataStr = JSON.stringify({ players, golfs }, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            const exportFileDefaultName = `golf_scores_${new Date().toISOString().slice(0,10)}.json`;
+            
+            let linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.players && data.golfs) {
+                        if (confirm("Voulez-vous remplacer les données actuelles par celles du fichier ?")) {
+                            players = data.players;
+                            golfs = data.golfs;
+                            updateDisplay();
+                            saveData();
+                            alert("Données importées avec succès !");
+                        }
+                    } else {
+                        alert("Fichier JSON invalide. Il doit contenir les clés 'players' et 'golfs'.");
+                    }
+                } catch (error) {
+                    alert("Erreur lors de la lecture ou de l'analyse du fichier.");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = null; 
+        }
+
+        // =======================================================
+        // INITIALISATION DE L'APPLICATION
+        // =======================================================
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addPlayer();
+        });
+
+        document.getElementById('golfName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addGolf();
+        });
+
+        // Charger les données et afficher la table au démarrage
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
